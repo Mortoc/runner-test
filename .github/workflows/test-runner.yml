@@ -1,0 +1,46 @@
+name: Test Self-Hosted Runner
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test-runner:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: System Information
+        run: |
+          echo "=== Runner Information ==="
+          echo "Hostname: $(hostname)"
+          echo "OS: $(uname -a)"
+          echo "CPU: $(nproc) cores"
+          echo "Memory: $(free -h | grep Mem | awk '{print $2}')"
+          echo "Disk: $(df -h / | tail -1 | awk '{print $4}') free"
+          echo ""
+          echo "=== Environment ==="
+          echo "User: $(whoami)"
+          echo "Working Directory: $(pwd)"
+          echo "Runner: $RUNNER_NAME"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner Arch: $RUNNER_ARCH"
+
+      - name: Test Nix
+        run: |
+          echo "=== Nix Information ==="
+          nix --version
+          echo "Nix store: $(du -sh /nix/store 2>/dev/null || echo 'N/A')"
+
+      - name: Simple Build Test
+        run: |
+          echo "=== Build Test ==="
+          echo "Creating test file..."
+          echo "Hello from self-hosted runner on $(hostname)!" > test-output.txt
+          cat test-output.txt
+          echo "Test completed successfully!"
